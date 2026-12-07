@@ -68,3 +68,17 @@ def actualizar_pelicula(pelicula_id: int, datos: PeliculaCreate) -> dict | None:
             "SELECT id, titulo, descripcion, categoria, precio FROM peliculas WHERE id = ?",(pelicula_id,),
         ).fetchone()
         return dict(actualizada)
+
+def eliminar_pelicula(pelicula_id: int) -> bool:
+    """Elimina una pelicula por id, devuelve True si existia y False si no"""
+    with get_connection() as conn:
+        fila = conn.execute(
+            "SELECT id FROM peliculas WHERE id = ?", (pelicula_id,)
+        ).fetchone()
+        if fila is None:
+            return False
+        conn.execute(
+            "DELETE FROM peliculas WHERE id = ?", (pelicula_id,)
+        )
+        conn.commit()
+        return True

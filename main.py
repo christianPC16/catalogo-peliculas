@@ -1,7 +1,7 @@
 from contextlib     import asynccontextmanager
 from fastapi        import FastAPI, HTTPException
 from app.database   import init_db
-from app.logic      import crear_pelicula, listar_peliculas, obtener_pelicula, actualizar_pelicula
+from app.logic      import crear_pelicula, listar_peliculas, obtener_pelicula, actualizar_pelicula, eliminar_pelicula
 from app.modelos    import Pelicula, PeliculaCreate, PeliculaUpdate
 
 @asynccontextmanager
@@ -43,6 +43,14 @@ def put_item(item_id: int, pelicula: PeliculaUpdate) -> dict:
     if actualizada is None:
         raise HTTPException(status_code=404, detail="Elemento no encontrdo")
     return actualizada
+
+@app.delete("/items/{item_id}", status_code=204)
+def delete_item(item_id: int) -> None:
+    """Elimina una pelicula por su id"""
+    borrada = eliminar_pelicula(item_id)
+    if not borrada:
+        raise HTTPException(status_code=404, detail="Elemento no encontrado")
+    return None
 
 if __name__ == "__main__":
     import uvicorn
