@@ -40,3 +40,31 @@ def obtener_pelicula(pelicula_id: int) -> dict | None:
             (pelicula_id,),
         ).fetchone()
         return dict(fila) if fila else None
+
+def actualizar_pelicula(pelicula_id: int, datos: PeliculaCreate) -> dict | None:
+    """Actualizar una pelicula por id, devuelve la actualizada o None si no existe"""
+    with get_connection() as conn:
+        fila = conn.execute(
+            "SELECT id FROM peliculas WHERE id = ?", (pelicula_id,)
+        ).fetchone()
+        if fila is None:
+            return None
+
+        conn.execute(
+            """
+            UPDATE peliculas
+            SET titulo = ?, descripcion = ?, categoria = ?, precio = ? WHERE id = ?
+            """,
+            (
+                datos.titulo,
+                datos.descripcion,
+                datos.categoria,
+                datos.precio,
+                pelicula_id,
+            ),
+        )
+        conn.commit()
+        actualizada = conn.execute(
+            "SELECT id, titulo, descripcion, categoria, precio FROM peliculas WHERE id = ?",(pelicula_id,),
+        ).fetchone()
+        return dict(actualizada)

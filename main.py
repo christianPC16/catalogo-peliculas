@@ -1,8 +1,8 @@
 from contextlib     import asynccontextmanager
 from fastapi        import FastAPI, HTTPException
 from app.database   import init_db
-from app.logic      import crear_pelicula, listar_peliculas, obtener_pelicula
-from app.modelos    import Pelicula, PeliculaCreate
+from app.logic      import crear_pelicula, listar_peliculas, obtener_pelicula, actualizar_pelicula
+from app.modelos    import Pelicula, PeliculaCreate, PeliculaUpdate
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -35,6 +35,14 @@ def get_item(item_id: int) -> dict:
     if pelicula is None:
         raise HTTPException(status_code=404, detail="Elemento no encontrado")
     return pelicula
+
+@app.put("/items/{item_id}", response_model=Pelicula)
+def put_item(item_id: int, pelicula: PeliculaUpdate) -> dict:
+    """Actualiza una pelicula existente por su id"""
+    actualizada = actualizar_pelicula(item_id, pelicula)
+    if actualizada is None:
+        raise HTTPException(status_code=404, detail="Elemento no encontrdo")
+    return actualizada
 
 if __name__ == "__main__":
     import uvicorn
