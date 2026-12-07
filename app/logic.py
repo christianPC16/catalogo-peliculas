@@ -23,3 +23,20 @@ def crear_pelicula(pelicula: PeliculaCreate) -> dict:
             (nuevo_id,),
         ).fetchone()
         return dict(fila)
+
+def listar_peliculas() -> list[dict]:
+    """Devuelve todas las peliculas del catalogo"""
+    with get_connection() as conn:
+        filas = conn.execute(
+            "SELECT id, titulo, descripcion, categoria, precio FROM peliculas"
+        ).fetchall()
+        return [dict(fila) for fila in filas]
+
+def obtener_pelicula(pelicula_id: int) -> dict | None:
+    """Devuelve una pelicula por id, o NOne si no existe"""
+    with get_connection() as conn:
+        fila = conn.execute(
+            "SELECT id, titulo, descripcion, categoria, precio FROM peliculas WHERE id = ?",
+            (pelicula_id,),
+        ).fetchone()
+        return dict(fila) if fila else None
